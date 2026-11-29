@@ -11,6 +11,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createBaseContext, validate } from '@kiosko/sdk';
+import { MessageCache } from './cache.ts';
 import { messagesSource, sourceOptions, startWatch, type WatchDeps } from './source.ts';
 import type { NotifyData } from './types.ts';
 
@@ -50,7 +51,13 @@ function server(streams: string[], files: Record<string, Buffer> = {}) {
   return { fetch: f, calls };
 }
 
-const fast: WatchDeps = { emitDelayMs: 0, saveDelayMs: 5, sleep: async () => {}, backoffMs: () => 0 };
+/**
+ * The fixtures' own time: just after they were captured. Their messages
+ * expire 12 h later and the picture 3 h later, as ntfy said; the source
+ * drops what expired, so its clock is set to theirs, not the machine's.
+ */
+const NOW = 1795911600_000;
+const fast: WatchDeps = { emitDelayMs: 0, saveDelayMs: 5, sleep: async () => {}, backoffMs: () => 0, now: () => NOW };
 
 async function until<T>(get: () => T | undefined, what: string, ms = 3000): Promise<T> {
   const end = Date.now() + ms;
@@ -70,14 +77,14 @@ test('messages are emitted, kept in the RAM cache folder, and never written to t
   const srv = server([stream]);
   let last: NotifyData | undefined;
   const stop = startWatch(ctxOf(d, OPTS) as never, (x) => void (last = x), { ...fast, fetch: srv.fetch });
+  t.after(stop);
   const data = await until(() => (last?.messages.length === 6 ? last : undefined), 'six messages');
   assert.equal(data.state, 'live');
   assert.equal(data.server, '127.0.0.1:37480');
   assert.deepEqual(data.topics, ['kiosko-a', 'kiosko-b']);
   const file = join(d.cacheDir, 'messages.json');
-  await until(() => existsSync(file), 'the cache file');
-  stop();
-  await new Promise((r) => setTimeout(r, 30));
+  // Stopping resolves once the last write is on disk.
+  await stop();
   const saved = JSON.parse(readFileSync(file, 'utf8')) as { lastId: string; messages: { id: string }[] };
   assert.equal(saved.lastId, 'pFjYDcr2Xlwv');
   assert.equal(saved.messages.length, 6);
@@ -92,27 +99,29 @@ test('a restart shows the cached messages before the server answers, and resumes
   const first = server([stream]);
   let a: NotifyData | undefined;
   const stop = startWatch(ctxOf(d, OPTS) as never, (x) => void (a = x), { ...fast, fetch: first.fetch });
+  t.after(stop);
   await until(() => a?.messages.length === 6, 'the first run');
-  stop();
-  await new Promise((r) => setTimeout(r, 30));
+  await stop();
   // The server doesn't answer this time.
   const second = server([]);
   let b: NotifyData | undefined;
   const stop2 = startWatch(ctxOf(d, OPTS) as never, (x) => void (b = x), { ...fast, fetch: second.fetch });
+  t.after(stop2);
   const data = await until(() => (b?.messages.length ? b : undefined), 'the cached messages');
   assert.equal(data.messages.length, 6);
   assert.equal(data.state, 'connecting');
   await until(() => second.calls.length, 'the stream');
   assert.equal(second.calls[0]!.url, 'http://127.0.0.1:37480/kiosko-a,kiosko-b/json?since=pFjYDcr2Xlwv');
-  stop2();
+  await stop2();
   // Other topics: the cache is someone else's, and the first connection asks for the window instead.
   const third = server([]);
   let c: NotifyData | undefined;
   const stop3 = startWatch(ctxOf(d, { ...OPTS, topics: ['other'], sinceMs: 3_600_000 }) as never, (x) => void (c = x), { ...fast, fetch: third.fetch });
+  t.after(stop3);
   await until(() => third.calls.length, 'the stream');
   assert.equal(third.calls[0]!.url, 'http://127.0.0.1:37480/other/json?since=3600s');
   assert.equal(c?.messages.length ?? 0, 0);
-  stop3();
+  await stop3();
 });
 
 test('pictures of the newest messages, into the cache folder, with the login only for the server itself', async (t) => {
@@ -122,12 +131,13 @@ test('pictures of the newest messages, into the cache folder, with the login onl
   const srv = server([attachment], { [url]: PNG });
   let last: NotifyData | undefined;
   const stop = startWatch(ctxOf(d, { ...OPTS, token: 'tk_secret' }) as never, (x) => void (last = x), { ...fast, fetch: srv.fetch });
+  t.after(stop);
   const data = await until(() => (last?.messages[0]?.attachment?.file ? last : undefined), 'the picture');
   const file = data.messages[0]!.attachment!.file!;
   assert.equal(file, join(d.cacheDir, 'thumbs', 'NYU4mSpXABRE.png'));
   assert.deepEqual(readFileSync(file), PNG);
   assert.equal(srv.calls.find((c) => c.url === url)!.headers.authorization, 'Bearer tk_secret');
-  stop();
+  await stop();
   assert.equal(existsSync(d.dataDir), false);
 
   // The same picture on another host: no credentials sent there.
@@ -137,9 +147,10 @@ test('pictures of the newest messages, into the cache folder, with the login onl
   const srv2 = server([attachment.replace(url, other)], { [other]: PNG });
   let l2: NotifyData | undefined;
   const stop2 = startWatch(ctxOf(d2, { ...OPTS, token: 'tk_secret' }) as never, (x) => void (l2 = x), { ...fast, fetch: srv2.fetch });
+  t.after(stop2);
   await until(() => l2?.messages[0]?.attachment?.file, 'the other picture');
   assert.equal(srv2.calls.find((c) => c.url === other)!.headers.authorization, undefined);
-  stop2();
+  await stop2();
 });
 
 test('a picture bigger than the limit is not downloaded', async (t) => {
@@ -150,9 +161,9 @@ test('a picture bigger than the limit is not downloaded', async (t) => {
   let last: NotifyData | undefined;
   // 35 669 bytes said by the server, over 16 KB.
   const stop = startWatch(ctxOf(d, { ...OPTS, maxImageKb: 16 }) as never, (x) => void (last = x), { ...fast, fetch: srv.fetch });
+  t.after(stop);
   await until(() => last?.messages.length, 'the message');
-  await new Promise((r) => setTimeout(r, 30));
-  stop();
+  await stop();
   assert.equal(srv.calls.some((c) => c.url === url), false);
   assert.equal(last!.messages[0]!.attachment!.file, undefined);
 });
@@ -163,11 +174,10 @@ test('privacy is applied before anything is kept: no text in the data, nor in th
   const srv = server([stream]);
   let last: NotifyData | undefined;
   const stop = startWatch(ctxOf(d, { ...OPTS, hideBodies: true, privateTopics: ['kiosko-b'] }) as never, (x) => void (last = x), { ...fast, fetch: srv.fetch });
+  t.after(stop);
   const data = await until(() => (last?.messages.length === 6 ? last : undefined), 'six messages');
   const file = join(d.cacheDir, 'messages.json');
-  await until(() => existsSync(file), 'the cache file');
-  stop();
-  await new Promise((r) => setTimeout(r, 30));
+  await stop();
   assert.ok(data.messages.every((m) => m.body === undefined && m.masked));
   const door = data.messages.find((m) => m.topic === 'kiosko-b')!;
   assert.deepEqual([door.title, door.masked, door.tags], [undefined, 'all', []]);
@@ -192,4 +202,23 @@ test('the source: profiles, background alerts, topics to pick from', () => {
   assert.equal(messagesSource.background, true);
   const demo = messagesSource.demo!({ now: Date.now(), locale: 'en' });
   assert.deepEqual(messagesSource.choices!.topics!(demo, { locale: 'en', t: (x) => String(x) }).map((c) => c.value), ['home', 'servers', 'backups', 'github', 'phone']);
+});
+
+test('the cache file: two writers in a row never collide, and a load waits for the writes in flight', async (t) => {
+  const d = dirs();
+  t.after(() => rmSync(d.root, { recursive: true, force: true }));
+  const msg = (id: string) => ({ id, key: id, time: NOW, topic: 't', priority: 3 as const, tags: [] });
+  // The old source of a profile still writing while the new one (options changed) writes and reads the same file.
+  const old = new MessageCache(d.cacheDir, 'sig', undefined, 60_000);
+  const next = new MessageCache(d.cacheDir, 'sig', undefined, 60_000);
+  old.schedule(() => ({ messages: [msg('a')], lastId: 'a' }));
+  next.schedule(() => ({ messages: [msg('b'), msg('a')], lastId: 'b' }));
+  const writes = [old.flush(), next.flush()];
+  const loaded = await new MessageCache(d.cacheDir, 'sig').load();
+  assert.deepEqual([loaded?.lastId, loaded?.messages.map((m) => m.id)], ['b', ['b', 'a']]);
+  await Promise.all(writes);
+  assert.deepEqual(readdirSync(d.cacheDir), ['messages.json']);
+  // Nothing pending: flush resolves at once, and writes nothing.
+  await next.flush();
+  assert.deepEqual(readdirSync(d.cacheDir), ['messages.json']);
 });

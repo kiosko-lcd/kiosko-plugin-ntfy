@@ -8,7 +8,7 @@
  *
  * Writes are put together: one at most every `delayMs`, the latest state.
  */
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Message } from './types.ts';
 
@@ -27,10 +27,18 @@ const safe = (s: string) => s.replace(/[^\w.-]+/g, '_').slice(0, 64);
 
 export const cacheFileOf = (dir: string, profile?: string): string => join(dir, profile ? `messages-${safe(profile)}.json` : 'messages.json');
 
+/**
+ * The writes in flight, by file, across every instance: a source that
+ * restarts (its options changed, Kiosko reloads the plugin) makes a new
+ * cache for the same file while the old one may still be writing. Writes to
+ * one file go one after another, and a `load` waits for them.
+ */
+const inFlight = new Map<string, Promise<void>>();
+let tmpCount = 0;
+
 export class MessageCache {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private pending: (() => { messages: Message[]; lastId?: string }) | undefined;
-  private writing: Promise<void> = Promise.resolve();
   readonly file: string;
   private readonly dir: string;
   private readonly sig: string;
@@ -43,6 +51,7 @@ export class MessageCache {
   }
 
   async load(): Promise<{ messages: Message[]; lastId?: string } | null> {
+    await inFlight.get(this.file);
     try {
       const s = JSON.parse(await readFile(this.file, 'utf8')) as Saved;
       if (s?.v !== 1 || s.sig !== this.sig || !Array.isArray(s.messages)) return null;
@@ -60,25 +69,35 @@ export class MessageCache {
     this.timer.unref?.();
   }
 
-  /** Writes what is pending now (the source stops). */
+  /**
+   * Writes what is pending now (the source stops), after any write to the
+   * same file still in flight. Resolves once it is on disk (or failed: the
+   * messages are then kept in memory only); never rejects.
+   */
   flush(): Promise<void> {
     clearTimeout(this.timer);
     this.timer = undefined;
+    const before = inFlight.get(this.file) ?? Promise.resolve();
     const state = this.pending;
     this.pending = undefined;
-    if (!state) return this.writing;
+    if (!state) return before;
     const { messages, lastId } = state();
     const body: Saved = { v: 1, sig: this.sig, ...(lastId ? { lastId } : {}), messages: messages.slice(0, SAVED) };
-    this.writing = this.writing.then(async () => {
+    // A temporary file of its own: two writers never share one.
+    const tmp = `${this.file}.${process.pid}.${++tmpCount}.tmp`;
+    const write = before.then(async () => {
       try {
         await mkdir(this.dir, { recursive: true });
-        const tmp = `${this.file}.tmp`;
         await writeFile(tmp, JSON.stringify(body));
         await rename(tmp, this.file);
       } catch {
-        /* kept in memory only */
+        await rm(tmp, { force: true }).catch(() => {});
       }
     });
-    return this.writing;
+    inFlight.set(this.file, write);
+    void write.then(() => {
+      if (inFlight.get(this.file) === write) inFlight.delete(this.file);
+    });
+    return write;
   }
 }
