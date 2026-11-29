@@ -204,8 +204,12 @@ export interface WatchDeps extends Partial<Omit<ConnDeps, 'signal' | 'agent'>> {
   now?: () => number;
 }
 
-/** What `watch` does, with what it uses injectable for tests. Returns its stop. */
-export function startWatch(ctx: SourceContext<SourceOptions>, emit: (d: NotifyData) => void, deps: WatchDeps = {}): () => void {
+/**
+ * What `watch` does, with what it uses injectable for tests. Returns its
+ * stop, which resolves once the last messages are in the cache file (Kiosko
+ * doesn't wait for it; a restart's `load` waits for that write).
+ */
+export function startWatch(ctx: SourceContext<SourceOptions>, emit: (d: NotifyData) => void, deps: WatchDeps = {}): () => Promise<void> {
   const o = ctx.options as unknown as ProviderOptions & SourceOptions;
   const provider = providerOf(o.provider);
   const now = deps.now ?? Date.now;
@@ -213,10 +217,10 @@ export function startWatch(ctx: SourceContext<SourceOptions>, emit: (d: NotifyDa
   const base: Pick<NotifyData, 'provider' | 'server'> = { provider: provider.id, server };
   if (!provider.configured(o)) {
     emit({ ...base, state: 'unconfigured', topics: [], messages: [] });
-    return () => {};
+    return async () => {};
   }
   const ac = new AbortController();
-  const stopAll = () => ac.abort();
+  const stopAll = () => void stop();
   ctx.signal.addEventListener('abort', stopAll, { once: true });
   const store = new MessageStore(o.maxMessages);
   const cache = new MessageCache(ctx.cacheDir, signature(o), ctx.profile, deps.saveDelayMs ?? 2000);
@@ -236,7 +240,8 @@ export function startWatch(ctx: SourceContext<SourceOptions>, emit: (d: NotifyDa
       if (!ac.signal.aborted) emit(data());
     }, deps.emitDelayMs ?? 100);
   };
-  const save = () => cache.schedule(() => ({ messages: store.messages, ...(store.lastId ? { lastId: store.lastId } : {}) }));
+  // Nothing is saved after stop: its write is the last.
+  const save = () => ac.signal.aborted || cache.schedule(() => ({ messages: store.messages, ...(store.lastId ? { lastId: store.lastId } : {}) }));
 
   // Pictures of the newest messages, one at a time.
   const maxBytes = o.maxImageKb * 1024;
@@ -313,13 +318,16 @@ export function startWatch(ctx: SourceContext<SourceOptions>, emit: (d: NotifyDa
     });
   })();
 
-  return () => {
+  let stopped: Promise<void> | undefined;
+  const stop = (): Promise<void> => {
+    if (stopped) return stopped;
     ac.abort();
     ctx.signal.removeEventListener('abort', stopAll);
     clearTimeout(timer);
     clearInterval(prune);
-    void cache.flush();
+    return (stopped = cache.flush());
   };
+  return stop;
 }
 
 export const messagesSource = defineSource<typeof sourceOptions, NotifyData>({
