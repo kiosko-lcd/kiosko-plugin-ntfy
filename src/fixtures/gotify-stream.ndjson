@@ -1,0 +1,3 @@
+{"id":1,"appid":1,"message":"Backup ok","title":"Backup","priority":2,"date":"2026-11-29T00:20:39.688446914Z"}
+{"id":2,"appid":1,"message":"**92%** used on /","title":"Disk","priority":8,"extras":{"client::display":{"contentType":"text/markdown"},"client::notification":{"bigImageUrl":"http://127.0.0.1:37481/static/defaultapp.png","click":{"url":"https://nas.local"}}},"date":"2026-11-29T00:20:39.702838707Z"}
+{"id":3,"appid":1,"message":"无标题消息","title":"backup","priority":0,"date":"2026-11-29T00:20:39.715683464Z"}

@@ -1,0 +1,11 @@
+{"id":"Soim881Vf4uE","time":1795911542,"event":"open","topic":"kiosko-a,kiosko-b"}
+{"id":"7oF8YTuiSUQh","time":1795911543,"expires":1795954743,"event":"message","topic":"kiosko-a","message":"backup ok"}
+{"id":"BneQsvAsogau","time":1795911543,"expires":1795954743,"event":"message","topic":"kiosko-a","title":"Disk almost full","message":"/dev/sda1 at 92%","priority":4,"tags":["warning","floppy_disk"]}
+{"id":"BfU7vSEfsNod","time":1795911543,"expires":1795954743,"event":"message","topic":"kiosko-b","title":"Front door opened","message":"Nobody is home","priority":5,"tags":["rotating_light","skull","door"],"click":"https://example.com/cam","actions":[{"id":"RsSZ9oNEhF","action":"view","label":"Open camera","clear":false,"url":"https://example.com/cam"},{"id":"8KPB4iNeCf","action":"http","label":"Close door","clear":false,"url":"https://example.com/api/close","method":"POST"}]}
+{"id":"5yzqIt29OsWf","time":1795911543,"expires":1795954743,"event":"message","topic":"kiosko-a","title":"备份完成","message":"服务器 alpha 已完成每日备份，用时 3 分钟。","tags":["white_check_mark"]}
+{"id":"WKZ5U00pvQdK","time":1795911543,"expires":1795954743,"event":"message","topic":"kiosko-a","title":"Monthly report","message":"Report attached","attachment":{"name":"report.pdf","url":"https://example.com/report.pdf"}}
+{"id":"w53sTe96Jp6o","time":1795911543,"expires":1795954743,"event":"message","topic":"kiosko-a","message":"**low** priority _markdown_","priority":1,"content_type":"text/markdown"}
+{"id":"vSctrOwVyqqD","sequence_id":"job-42","time":1795911543,"expires":1795954743,"event":"message","topic":"kiosko-a","message":"Job 42 running"}
+{"id":"dy4ptH0peerd","sequence_id":"job-42","time":1795911543,"expires":1795954743,"event":"message","topic":"kiosko-a","message":"Job 42 done"}
+{"id":"wFRDAdZtcZzI","sequence_id":"job-42","time":1795911544,"expires":1795954744,"event":"message_delete","topic":"kiosko-a"}
+{"id":"pFjYDcr2Xlwv","sequence_id":"job-42","time":1795911544,"expires":1795954744,"event":"message_clear","topic":"kiosko-a"}

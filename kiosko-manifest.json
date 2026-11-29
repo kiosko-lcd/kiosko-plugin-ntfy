@@ -1,0 +1,1329 @@
+{
+  "manifest": 1,
+  "id": "ntfy",
+  "package": "kiosko-plugin-ntfy",
+  "name": {
+    "en": "Notifications (ntfy)",
+    "es": "Notificaciones (ntfy)",
+    "de": "Benachrichtigungen (ntfy)",
+    "zh-Hans": "通知（ntfy）",
+    "zh-Hant": "通知（ntfy）"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "Notifications from your phone, servers and scripts on the panel: ntfy topics (ntfy.sh or your own server) or a Gotify server, live. The newest message big, a list of recent ones and a count per topic, with a full-screen alert for urgent ones. Home Assistant, Uptime Kuma, Grafana, GitHub Actions, Proxmox, cron scripts and the ntfy app already speak it.",
+    "es": "Las notificaciones de tu móvil, tus servidores y tus scripts en el panel: temas de ntfy (ntfy.sh o tu propio servidor) o un servidor Gotify, en directo. El mensaje más nuevo en grande, una lista de los recientes y un contador por tema, con un aviso a pantalla completa para los urgentes. Home Assistant, Uptime Kuma, Grafana, GitHub Actions, Proxmox, los scripts de cron y la app de ntfy ya lo hablan.",
+    "de": "Benachrichtigungen von deinem Handy, deinen Servern und Skripten auf dem Panel: ntfy-Themen (ntfy.sh oder dein eigener Server) oder ein Gotify-Server, live. Die neueste Nachricht groß, eine Liste der letzten und ein Zähler pro Thema, mit einer Vollbild-Warnung für dringende. Home Assistant, Uptime Kuma, Grafana, GitHub Actions, Proxmox, Cron-Skripte und die ntfy-App sprechen es schon.",
+    "zh-Hans": "在副屏上显示来自手机、服务器和脚本的通知：ntfy 主题（ntfy.sh 或自建服务器）或 Gotify 服务器，实时接收。大字显示最新消息，列出最近的消息，并按主题计数；紧急消息全屏提醒。Home Assistant、Uptime Kuma、Grafana、GitHub Actions、Proxmox、cron 脚本和 ntfy 应用都已支持它。",
+    "zh-Hant": "在面板上顯示來自手機、伺服器和指令碼的通知：ntfy 主題（ntfy.sh 或自架伺服器）或 Gotify 伺服器，即時接收。大字顯示最新訊息，列出最近的訊息，並按主題計數；緊急訊息全螢幕提醒。Home Assistant、Uptime Kuma、Grafana、GitHub Actions、Proxmox、cron 指令碼和 ntfy 應用程式都已支援它。"
+  },
+  "author": "Loksly",
+  "license": "MIT",
+  "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-ntfy#readme",
+  "repository": "https://github.com/kiosko-lcd/kiosko-plugin-ntfy",
+  "icon": "bell",
+  "sdk": "^0.2.0",
+  "platforms": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "languages": [
+    "en",
+    "es",
+    "de",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "categories": [
+    "info"
+  ],
+  "tags": [
+    "ntfy",
+    "gotify",
+    "notifications",
+    "push",
+    "counter"
+  ],
+  "permissions": {
+    "network": [
+      "ntfy.sh",
+      "user",
+      "lan"
+    ]
+  },
+  "riskyOptions": [
+    {
+      "path": "ntfy/messages: url",
+      "risk": [
+        "network"
+      ],
+      "secret": false
+    },
+    {
+      "path": "ntfy/messages: token",
+      "risk": [],
+      "secret": true
+    },
+    {
+      "path": "ntfy/messages: password",
+      "risk": [],
+      "secret": true
+    }
+  ],
+  "requires": [],
+  "optional": [],
+  "widgets": [
+    {
+      "type": "ntfy/latest",
+      "name": {
+        "en": "Latest notification",
+        "es": "Última notificación",
+        "de": "Neueste Benachrichtigung",
+        "zh-Hans": "最新通知",
+        "zh-Hant": "最新通知"
+      },
+      "description": {
+        "en": "The newest message, big: its title and text, the topic and how long ago, a bar in its priority's colour (amber high, red urgent), its tags, and a picture attachment as a thumbnail. One line in a thin strip.",
+        "es": "El mensaje más nuevo, en grande: su título y su texto, el tema y hace cuánto, una barra del color de su prioridad (ámbar alta, rojo urgente), sus etiquetas y una imagen adjunta en miniatura. Una línea en una franja fina.",
+        "de": "Die neueste Nachricht, groß: Titel und Text, Thema und wie lange her, ein Balken in der Farbe ihrer Priorität (gelb hoch, rot dringend), ihre Tags und ein Bildanhang als Vorschaubild. Eine Zeile in einem schmalen Streifen.",
+        "zh-Hans": "以大字显示最新一条消息：标题和正文、主题和发送时间、表示优先级的色条（琥珀色为高，红色为紧急）、标签，以及图片附件的缩略图。窄条中显示为一行。",
+        "zh-Hant": "以大字顯示最新一則訊息：標題和內文、主題和傳送時間、表示優先順序的色條（琥珀色為高，紅色為緊急）、標籤，以及圖片附件的縮圖。窄條中顯示為一行。"
+      },
+      "icon": "bell",
+      "category": "info",
+      "tags": [
+        "ntfy",
+        "gotify",
+        "notifications",
+        "push"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 36
+        },
+        "preferred": {
+          "w": 480,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "ntfy/messages"
+      ],
+      "options": {
+        "default": {
+          "topics": [],
+          "maxAgeMs": 86400000,
+          "minPriority": 1,
+          "hideBodies": false,
+          "showPicture": true
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "topics": {
+            "title": "Topics",
+            "description": "Empty: every topic of the source (Gotify: every application). Names with * and !: alerts, backup-*, !test.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Topics",
+                "es": "Temas",
+                "de": "Themen",
+                "zh-Hans": "主题",
+                "zh-Hant": "主題"
+              },
+              "help": {
+                "en": "Empty: every topic of the source (Gotify: every application). Names with * and !: alerts, backup-*, !test.",
+                "es": "Vacío: todos los temas de la fuente (Gotify: todas las aplicaciones). Nombres con * y !: alerts, backup-*, !test.",
+                "de": "Leer: alle Themen der Quelle (Gotify: alle Anwendungen). Namen mit * und !: alerts, backup-*, !test.",
+                "zh-Hans": "留空 = 数据源的所有主题（Gotify：所有应用）。可用 * 和 !：alerts, backup-*, !test。",
+                "zh-Hant": "留空 = 資料來源的所有主題（Gotify：所有應用程式）。可用 * 和 !：alerts, backup-*, !test。"
+              },
+              "widget": "filter",
+              "choices": {
+                "source": "ntfy/messages",
+                "list": "topics"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "name, group/*, !old-*",
+                "choices": {
+                  "source": "ntfy/messages",
+                  "list": "topics"
+                }
+              },
+              "type": "string"
+            },
+            "x-filter": true
+          },
+          "maxAgeMs": {
+            "title": "Show messages from the last",
+            "description": "Older ones are left out, and with nothing newer the widget passes its turn to the others in its tile. 0: no limit.",
+            "default": 86400000,
+            "x-ui": {
+              "label": {
+                "en": "Show messages from the last",
+                "es": "Mostrar mensajes de las últimas",
+                "de": "Nachrichten zeigen aus den letzten",
+                "zh-Hans": "显示最近多久的消息",
+                "zh-Hant": "顯示最近多久的訊息"
+              },
+              "help": {
+                "en": "Older ones are left out, and with nothing newer the widget passes its turn to the others in its tile. 0: no limit.",
+                "es": "Los más antiguos no se muestran y, si no hay nada más reciente, el widget cede su turno a los demás de su recuadro. 0: sin límite.",
+                "de": "Ältere werden weggelassen, und ohne Neueres überlässt das Widget seinen Platz den anderen in seiner Kachel. 0: unbegrenzt.",
+                "zh-Hans": "更早的消息不显示；没有更新的消息时，此小组件把轮播机会让给同一格中的其他小组件。0 = 不限。",
+                "zh-Hant": "更早的訊息不顯示；沒有更新的訊息時，此小工具把輪播機會讓給同一格中的其他小工具。0 = 不限。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0
+          },
+          "minPriority": {
+            "title": "From priority",
+            "description": "1 min, 2 low, 3 default, 4 high, 5 urgent.",
+            "default": 1,
+            "x-ui": {
+              "label": {
+                "en": "From priority",
+                "es": "Desde la prioridad",
+                "de": "Ab Priorität",
+                "zh-Hans": "最低优先级",
+                "zh-Hant": "最低優先順序"
+              },
+              "help": {
+                "en": "1 min, 2 low, 3 default, 4 high, 5 urgent.",
+                "es": "1 mínima, 2 baja, 3 normal, 4 alta, 5 urgente.",
+                "de": "1 minimal, 2 niedrig, 3 normal, 4 hoch, 5 dringend.",
+                "zh-Hans": "1 最低，2 低，3 默认，4 高，5 紧急。",
+                "zh-Hant": "1 最低，2 低，3 預設，4 高，5 緊急。"
+              },
+              "advanced": true
+            },
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "hideBodies": {
+            "title": "Hide the text",
+            "description": "Only the title, the topic and the time, for a panel others can see. The source has the same switch for every widget and the alerts.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Hide the text",
+                "es": "Ocultar el texto",
+                "de": "Text ausblenden",
+                "zh-Hans": "隐藏正文",
+                "zh-Hant": "隱藏內文"
+              },
+              "help": {
+                "en": "Only the title, the topic and the time, for a panel others can see. The source has the same switch for every widget and the alerts.",
+                "es": "Solo el título, el tema y la hora, para un panel que ven otros. La fuente tiene el mismo interruptor para todos los widgets y los avisos.",
+                "de": "Nur Titel, Thema und Uhrzeit, für ein Panel, das andere sehen. Die Quelle hat denselben Schalter für alle Widgets und die Warnungen.",
+                "zh-Hans": "只显示标题、主题和时间，适合别人也能看到的屏幕。数据源有同样的开关，作用于所有小组件和提醒。",
+                "zh-Hant": "只顯示標題、主題和時間，適合別人也看得到的面板。資料來源有同樣的開關，作用於所有小工具和提醒。"
+              }
+            },
+            "type": "boolean"
+          },
+          "showPicture": {
+            "title": "Show pictures",
+            "description": "A picture attachment as a thumbnail beside the text.",
+            "default": true,
+            "x-ui": {
+              "label": {
+                "en": "Show pictures",
+                "es": "Mostrar imágenes",
+                "de": "Bilder zeigen",
+                "zh-Hans": "显示图片",
+                "zh-Hant": "顯示圖片"
+              },
+              "help": {
+                "en": "A picture attachment as a thumbnail beside the text.",
+                "es": "Una imagen adjunta, en miniatura junto al texto.",
+                "de": "Ein Bildanhang als Vorschaubild neben dem Text.",
+                "zh-Hans": "图片附件以缩略图显示在文字旁边。",
+                "zh-Hant": "圖片附件以縮圖顯示在文字旁邊。"
+              }
+            },
+            "type": "boolean"
+          }
+        }
+      },
+      "screenshot": "docs/latest.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "ntfy/list",
+      "name": {
+        "en": "Notifications",
+        "es": "Notificaciones",
+        "de": "Benachrichtigungen",
+        "zh-Hans": "通知列表",
+        "zh-Hant": "通知列表"
+      },
+      "description": {
+        "en": "The recent messages, a row each: priority, title and how long ago, with the topic and the text on a second line when there is room. Read ones are dimmed.",
+        "es": "Los mensajes recientes, uno por fila: prioridad, título y hace cuánto, con el tema y el texto en una segunda línea si hay sitio. Los leídos, atenuados.",
+        "de": "Die letzten Nachrichten, eine pro Zeile: Priorität, Titel und wie lange her, mit Thema und Text in einer zweiten Zeile, wenn Platz ist. Gelesene abgeblendet.",
+        "zh-Hans": "最近的消息，每条一行：优先级、标题和发送时间；空间足够时第二行显示主题和正文。已读的消息变暗显示。",
+        "zh-Hant": "最近的訊息，每則一行：優先順序、標題和傳送時間；空間足夠時第二行顯示主題和內文。已讀的訊息變暗顯示。"
+      },
+      "icon": "list",
+      "category": "info",
+      "tags": [
+        "ntfy",
+        "gotify",
+        "notifications",
+        "push"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 36
+        },
+        "preferred": {
+          "w": 400,
+          "h": 240
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "ntfy/messages"
+      ],
+      "options": {
+        "default": {
+          "rows": 0,
+          "layout": "auto",
+          "topics": [],
+          "maxAgeMs": 86400000,
+          "minPriority": 1,
+          "hideBodies": false,
+          "showTopic": true
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "rows": {
+            "title": "Rows",
+            "description": "0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in \"+N more\".",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "Rows",
+                "es": "Filas",
+                "de": "Zeilen",
+                "zh-Hant": "列數",
+                "zh-Hans": "行数"
+              },
+              "help": {
+                "en": "0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in \"+N more\".",
+                "es": "0 = las que quepan. Con un número se ven esas, en filas de un tamaño legible (menos si la tesela no da para ellas); el resto se cuenta en «+N más».",
+                "de": "0 = so viele, wie passen. Eine Zahl zeigt so viele, in Zeilen lesbarer Größe (weniger, wenn die Kachel dafür zu klein ist); der Rest wird als „+N weitere“ gezählt.",
+                "zh-Hant": "0 = 盡量放滿。填數字則顯示該數量，並以易讀的大小排列（方格太小時會減少）；其餘的計入「還有 N 個」。",
+                "zh-Hans": "0 = 尽量放满。填数字则显示该数量，并以易读的大小排列（格子太小时会减少）；其余的计入“还有 N 个”。"
+              }
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "layout": {
+            "title": "Row layout",
+            "description": "Automatic: the widget picks by the tile's shape.",
+            "default": "auto",
+            "x-ui": {
+              "label": {
+                "en": "Row layout",
+                "es": "Formato de fila",
+                "de": "Zeilenlayout",
+                "zh-Hant": "列版面",
+                "zh-Hans": "行布局"
+              },
+              "help": {
+                "en": "Automatic: the widget picks by the tile's shape.",
+                "es": "Automático: el widget elige según la forma de la tesela.",
+                "de": "Automatisch: Das Widget wählt nach der Form der Kachel.",
+                "zh-Hant": "自動：小工具依方格形狀選擇。",
+                "zh-Hans": "自动：小组件根据格子形状选择。"
+              },
+              "labels": {
+                "auto": {
+                  "en": "Automatic",
+                  "es": "Automático",
+                  "de": "Automatisch",
+                  "zh-Hant": "自動",
+                  "zh-Hans": "自动"
+                },
+                "one-line": {
+                  "en": "One line",
+                  "es": "Una línea",
+                  "de": "Eine Zeile",
+                  "zh-Hant": "單行",
+                  "zh-Hans": "单行"
+                },
+                "detailed": {
+                  "en": "Detailed",
+                  "es": "Detallado",
+                  "de": "Ausführlich",
+                  "zh-Hant": "詳細",
+                  "zh-Hans": "详细"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "auto",
+              "one-line",
+              "detailed"
+            ]
+          },
+          "topics": {
+            "title": "Topics",
+            "description": "Empty: every topic of the source (Gotify: every application). Names with * and !: alerts, backup-*, !test.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Topics",
+                "es": "Temas",
+                "de": "Themen",
+                "zh-Hans": "主题",
+                "zh-Hant": "主題"
+              },
+              "help": {
+                "en": "Empty: every topic of the source (Gotify: every application). Names with * and !: alerts, backup-*, !test.",
+                "es": "Vacío: todos los temas de la fuente (Gotify: todas las aplicaciones). Nombres con * y !: alerts, backup-*, !test.",
+                "de": "Leer: alle Themen der Quelle (Gotify: alle Anwendungen). Namen mit * und !: alerts, backup-*, !test.",
+                "zh-Hans": "留空 = 数据源的所有主题（Gotify：所有应用）。可用 * 和 !：alerts, backup-*, !test。",
+                "zh-Hant": "留空 = 資料來源的所有主題（Gotify：所有應用程式）。可用 * 和 !：alerts, backup-*, !test。"
+              },
+              "widget": "filter",
+              "choices": {
+                "source": "ntfy/messages",
+                "list": "topics"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "name, group/*, !old-*",
+                "choices": {
+                  "source": "ntfy/messages",
+                  "list": "topics"
+                }
+              },
+              "type": "string"
+            },
+            "x-filter": true
+          },
+          "maxAgeMs": {
+            "title": "Show messages from the last",
+            "description": "Older ones are left out, and with nothing newer the widget passes its turn to the others in its tile. 0: no limit.",
+            "default": 86400000,
+            "x-ui": {
+              "label": {
+                "en": "Show messages from the last",
+                "es": "Mostrar mensajes de las últimas",
+                "de": "Nachrichten zeigen aus den letzten",
+                "zh-Hans": "显示最近多久的消息",
+                "zh-Hant": "顯示最近多久的訊息"
+              },
+              "help": {
+                "en": "Older ones are left out, and with nothing newer the widget passes its turn to the others in its tile. 0: no limit.",
+                "es": "Los más antiguos no se muestran y, si no hay nada más reciente, el widget cede su turno a los demás de su recuadro. 0: sin límite.",
+                "de": "Ältere werden weggelassen, und ohne Neueres überlässt das Widget seinen Platz den anderen in seiner Kachel. 0: unbegrenzt.",
+                "zh-Hans": "更早的消息不显示；没有更新的消息时，此小组件把轮播机会让给同一格中的其他小组件。0 = 不限。",
+                "zh-Hant": "更早的訊息不顯示；沒有更新的訊息時，此小工具把輪播機會讓給同一格中的其他小工具。0 = 不限。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0
+          },
+          "minPriority": {
+            "title": "From priority",
+            "description": "1 min, 2 low, 3 default, 4 high, 5 urgent.",
+            "default": 1,
+            "x-ui": {
+              "label": {
+                "en": "From priority",
+                "es": "Desde la prioridad",
+                "de": "Ab Priorität",
+                "zh-Hans": "最低优先级",
+                "zh-Hant": "最低優先順序"
+              },
+              "help": {
+                "en": "1 min, 2 low, 3 default, 4 high, 5 urgent.",
+                "es": "1 mínima, 2 baja, 3 normal, 4 alta, 5 urgente.",
+                "de": "1 minimal, 2 niedrig, 3 normal, 4 hoch, 5 dringend.",
+                "zh-Hans": "1 最低，2 低，3 默认，4 高，5 紧急。",
+                "zh-Hant": "1 最低，2 低，3 預設，4 高，5 緊急。"
+              },
+              "advanced": true
+            },
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "hideBodies": {
+            "title": "Hide the text",
+            "description": "Only the title, the topic and the time, for a panel others can see. The source has the same switch for every widget and the alerts.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Hide the text",
+                "es": "Ocultar el texto",
+                "de": "Text ausblenden",
+                "zh-Hans": "隐藏正文",
+                "zh-Hant": "隱藏內文"
+              },
+              "help": {
+                "en": "Only the title, the topic and the time, for a panel others can see. The source has the same switch for every widget and the alerts.",
+                "es": "Solo el título, el tema y la hora, para un panel que ven otros. La fuente tiene el mismo interruptor para todos los widgets y los avisos.",
+                "de": "Nur Titel, Thema und Uhrzeit, für ein Panel, das andere sehen. Die Quelle hat denselben Schalter für alle Widgets und die Warnungen.",
+                "zh-Hans": "只显示标题、主题和时间，适合别人也能看到的屏幕。数据源有同样的开关，作用于所有小组件和提醒。",
+                "zh-Hant": "只顯示標題、主題和時間，適合別人也看得到的面板。資料來源有同樣的開關，作用於所有小工具和提醒。"
+              }
+            },
+            "type": "boolean"
+          },
+          "showTopic": {
+            "title": "Show the topic",
+            "default": true,
+            "x-ui": {
+              "label": {
+                "en": "Show the topic",
+                "es": "Mostrar el tema",
+                "de": "Thema zeigen",
+                "zh-Hans": "显示主题",
+                "zh-Hant": "顯示主題"
+              }
+            },
+            "type": "boolean"
+          }
+        }
+      },
+      "screenshot": "docs/list.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "ntfy/counter",
+      "name": {
+        "en": "Notification count",
+        "es": "Contador de notificaciones",
+        "de": "Benachrichtigungszähler",
+        "zh-Hans": "通知计数",
+        "zh-Hant": "通知計數"
+      },
+      "description": {
+        "en": "How many messages today, unread or in a window, per topic or in total: a number for a tiny tile, amber or red when one of them was high or urgent.",
+        "es": "Cuántos mensajes hoy, sin leer o en una ventana, por tema o en total: un número para un recuadro diminuto, en ámbar o rojo si alguno era de prioridad alta o urgente.",
+        "de": "Wie viele Nachrichten heute, ungelesen oder in einem Zeitfenster, pro Thema oder insgesamt: eine Zahl für eine winzige Kachel, gelb oder rot, wenn eine davon hoch oder dringend war.",
+        "zh-Hans": "今天、未读或某段时间内的消息数，按主题或合计：适合小格子的一个数字；若其中有高优先级或紧急消息，显示为琥珀色或红色。",
+        "zh-Hant": "今天、未讀或某段時間內的訊息數，按主題或合計：適合小格子的一個數字；若其中有高優先順序或緊急訊息，顯示為琥珀色或紅色。"
+      },
+      "icon": "hash",
+      "category": "info",
+      "tags": [
+        "ntfy",
+        "gotify",
+        "notifications",
+        "counter"
+      ],
+      "size": {
+        "min": {
+          "w": 80,
+          "h": 36
+        },
+        "preferred": {
+          "w": 200,
+          "h": 120
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "ntfy/messages"
+      ],
+      "options": {
+        "default": {
+          "counting": "today",
+          "topics": [],
+          "maxAgeMs": 86400000,
+          "minPriority": 1,
+          "hideBodies": false,
+          "showTotal": false
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "counting": {
+            "title": "Count",
+            "description": "Today: since midnight. Unread: not marked as read (ntfy) within the window below. In the window: every message in it.",
+            "default": "today",
+            "x-ui": {
+              "label": {
+                "en": "Count",
+                "es": "Contar",
+                "de": "Zählen",
+                "zh-Hans": "计数方式",
+                "zh-Hant": "計數方式"
+              },
+              "help": {
+                "en": "Today: since midnight. Unread: not marked as read (ntfy) within the window below. In the window: every message in it.",
+                "es": "Hoy: desde medianoche. Sin leer: no marcados como leídos (ntfy) dentro de la ventana de abajo. En la ventana: todos los de ella.",
+                "de": "Heute: seit Mitternacht. Ungelesen: nicht als gelesen markiert (ntfy) im Zeitfenster unten. Im Zeitfenster: alle darin.",
+                "zh-Hans": "今天：从午夜起。未读：下方时间范围内未标记为已读的消息（ntfy）。时间范围内：其中的所有消息。",
+                "zh-Hant": "今天：從午夜起。未讀：下方時間範圍內未標記為已讀的訊息（ntfy）。時間範圍內：其中的所有訊息。"
+              },
+              "labels": {
+                "today": {
+                  "en": "Today",
+                  "es": "Hoy",
+                  "de": "Heute",
+                  "zh-Hans": "今天",
+                  "zh-Hant": "今天"
+                },
+                "unread": {
+                  "en": "Unread",
+                  "es": "Sin leer",
+                  "de": "Ungelesen",
+                  "zh-Hans": "未读",
+                  "zh-Hant": "未讀"
+                },
+                "recent": {
+                  "en": "In the window",
+                  "es": "En la ventana",
+                  "de": "Im Zeitfenster",
+                  "zh-Hans": "时间范围内",
+                  "zh-Hant": "時間範圍內"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "today",
+              "unread",
+              "recent"
+            ]
+          },
+          "topics": {
+            "title": "Topics",
+            "description": "Empty: every topic of the source (Gotify: every application). Names with * and !: alerts, backup-*, !test.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Topics",
+                "es": "Temas",
+                "de": "Themen",
+                "zh-Hans": "主题",
+                "zh-Hant": "主題"
+              },
+              "help": {
+                "en": "Empty: every topic of the source (Gotify: every application). Names with * and !: alerts, backup-*, !test.",
+                "es": "Vacío: todos los temas de la fuente (Gotify: todas las aplicaciones). Nombres con * y !: alerts, backup-*, !test.",
+                "de": "Leer: alle Themen der Quelle (Gotify: alle Anwendungen). Namen mit * und !: alerts, backup-*, !test.",
+                "zh-Hans": "留空 = 数据源的所有主题（Gotify：所有应用）。可用 * 和 !：alerts, backup-*, !test。",
+                "zh-Hant": "留空 = 資料來源的所有主題（Gotify：所有應用程式）。可用 * 和 !：alerts, backup-*, !test。"
+              },
+              "widget": "filter",
+              "choices": {
+                "source": "ntfy/messages",
+                "list": "topics"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "name, group/*, !old-*",
+                "choices": {
+                  "source": "ntfy/messages",
+                  "list": "topics"
+                }
+              },
+              "type": "string"
+            },
+            "x-filter": true
+          },
+          "maxAgeMs": {
+            "title": "Show messages from the last",
+            "description": "Older ones are left out, and with nothing newer the widget passes its turn to the others in its tile. 0: no limit.",
+            "default": 86400000,
+            "x-ui": {
+              "label": {
+                "en": "Show messages from the last",
+                "es": "Mostrar mensajes de las últimas",
+                "de": "Nachrichten zeigen aus den letzten",
+                "zh-Hans": "显示最近多久的消息",
+                "zh-Hant": "顯示最近多久的訊息"
+              },
+              "help": {
+                "en": "Older ones are left out, and with nothing newer the widget passes its turn to the others in its tile. 0: no limit.",
+                "es": "Los más antiguos no se muestran y, si no hay nada más reciente, el widget cede su turno a los demás de su recuadro. 0: sin límite.",
+                "de": "Ältere werden weggelassen, und ohne Neueres überlässt das Widget seinen Platz den anderen in seiner Kachel. 0: unbegrenzt.",
+                "zh-Hans": "更早的消息不显示；没有更新的消息时，此小组件把轮播机会让给同一格中的其他小组件。0 = 不限。",
+                "zh-Hant": "更早的訊息不顯示；沒有更新的訊息時，此小工具把輪播機會讓給同一格中的其他小工具。0 = 不限。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0
+          },
+          "minPriority": {
+            "title": "From priority",
+            "description": "1 min, 2 low, 3 default, 4 high, 5 urgent.",
+            "default": 1,
+            "x-ui": {
+              "label": {
+                "en": "From priority",
+                "es": "Desde la prioridad",
+                "de": "Ab Priorität",
+                "zh-Hans": "最低优先级",
+                "zh-Hant": "最低優先順序"
+              },
+              "help": {
+                "en": "1 min, 2 low, 3 default, 4 high, 5 urgent.",
+                "es": "1 mínima, 2 baja, 3 normal, 4 alta, 5 urgente.",
+                "de": "1 minimal, 2 niedrig, 3 normal, 4 hoch, 5 dringend.",
+                "zh-Hans": "1 最低，2 低，3 默认，4 高，5 紧急。",
+                "zh-Hant": "1 最低，2 低，3 預設，4 高，5 緊急。"
+              },
+              "advanced": true
+            },
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "hideBodies": {
+            "title": "Hide the text",
+            "description": "Only the title, the topic and the time, for a panel others can see. The source has the same switch for every widget and the alerts.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Hide the text",
+                "es": "Ocultar el texto",
+                "de": "Text ausblenden",
+                "zh-Hans": "隐藏正文",
+                "zh-Hant": "隱藏內文"
+              },
+              "help": {
+                "en": "Only the title, the topic and the time, for a panel others can see. The source has the same switch for every widget and the alerts.",
+                "es": "Solo el título, el tema y la hora, para un panel que ven otros. La fuente tiene el mismo interruptor para todos los widgets y los avisos.",
+                "de": "Nur Titel, Thema und Uhrzeit, für ein Panel, das andere sehen. Die Quelle hat denselben Schalter für alle Widgets und die Warnungen.",
+                "zh-Hans": "只显示标题、主题和时间，适合别人也能看到的屏幕。数据源有同样的开关，作用于所有小组件和提醒。",
+                "zh-Hant": "只顯示標題、主題和時間，適合別人也看得到的面板。資料來源有同樣的開關，作用於所有小工具和提醒。"
+              }
+            },
+            "type": "boolean"
+          },
+          "showTotal": {
+            "title": "Show only the total",
+            "description": "One number for every topic together, even in a big tile.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Show only the total",
+                "es": "Mostrar solo el total",
+                "de": "Nur die Summe zeigen",
+                "zh-Hans": "只显示总数",
+                "zh-Hant": "只顯示總數"
+              },
+              "help": {
+                "en": "One number for every topic together, even in a big tile.",
+                "es": "Un solo número con todos los temas juntos, aun en un recuadro grande.",
+                "de": "Eine Zahl für alle Themen zusammen, auch in einer großen Kachel.",
+                "zh-Hans": "所有主题合计为一个数字，即使格子很大。",
+                "zh-Hant": "所有主題合計為一個數字，即使格子很大。"
+              }
+            },
+            "type": "boolean"
+          }
+        }
+      },
+      "screenshot": "docs/counter.png",
+      "animated": false,
+      "urgent": false
+    }
+  ],
+  "sources": [
+    {
+      "type": "ntfy/messages",
+      "name": {
+        "en": "Notifications (ntfy, Gotify)",
+        "es": "Notificaciones (ntfy, Gotify)",
+        "de": "Benachrichtigungen (ntfy, Gotify)",
+        "zh-Hans": "通知（ntfy、Gotify）",
+        "zh-Hant": "通知（ntfy、Gotify）"
+      },
+      "description": {
+        "en": "Messages from ntfy topics (ntfy.sh or your own server) or a Gotify server, live: one connection that stays open and resumes where it left off. With full-screen alerts for high and urgent ones. Add a profile for each server or account.",
+        "es": "Los mensajes de temas de ntfy (ntfy.sh o tu propio servidor) o de un servidor Gotify, en directo: una conexión que se queda abierta y sigue donde lo dejó. Con avisos a pantalla completa para los de prioridad alta y urgente. Añade un perfil por cada servidor o cuenta.",
+        "de": "Nachrichten aus ntfy-Themen (ntfy.sh oder dein eigener Server) oder von einem Gotify-Server, live: eine Verbindung, die offen bleibt und dort weitermacht, wo sie aufgehört hat. Mit Vollbild-Warnungen für hohe und dringende. Ein Profil pro Server oder Konto.",
+        "zh-Hans": "实时接收 ntfy 主题（ntfy.sh 或自建服务器）或 Gotify 服务器的消息：一个保持打开的连接，断开后从中断处继续。高优先级和紧急消息会全屏提醒。每个服务器或账号添加一个配置。",
+        "zh-Hant": "即時接收 ntfy 主題（ntfy.sh 或自架伺服器）或 Gotify 伺服器的訊息：一個保持開啟的連線，斷線後從中斷處繼續。高優先順序和緊急訊息會全螢幕提醒。每個伺服器或帳號加入一個設定檔。"
+      },
+      "polled": false,
+      "profiles": true,
+      "options": {
+        "default": {
+          "provider": "ntfy",
+          "url": "https://ntfy.sh",
+          "topics": [],
+          "token": "",
+          "user": "",
+          "password": "",
+          "sinceMs": 43200000,
+          "mode": "auto",
+          "maxMessages": 50,
+          "maxImageKb": 2048,
+          "hideBodies": false,
+          "privateTopics": [],
+          "priorityWarn": 4,
+          "priorityAlert": 5,
+          "alertTopics": [],
+          "alertForMs": 1800000,
+          "quietStart": "",
+          "quietEnd": "",
+          "quietLevel": "critical"
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "provider": {
+            "title": "Server kind",
+            "default": "ntfy",
+            "x-ui": {
+              "label": {
+                "en": "Server kind",
+                "es": "Tipo de servidor",
+                "de": "Server-Art",
+                "zh-Hans": "服务器类型",
+                "zh-Hant": "伺服器類型"
+              },
+              "labels": {
+                "ntfy": "ntfy",
+                "gotify": "Gotify"
+              }
+            },
+            "type": "string",
+            "enum": [
+              "ntfy",
+              "gotify"
+            ]
+          },
+          "url": {
+            "title": "Server",
+            "description": "ntfy: https://ntfy.sh or your own (https://ntfy.example.com). Gotify: the address you open in the browser (http://gotify.local).",
+            "default": "https://ntfy.sh",
+            "x-ui": {
+              "label": {
+                "en": "Server",
+                "es": "Servidor",
+                "de": "Server",
+                "zh-Hans": "服务器",
+                "zh-Hant": "伺服器"
+              },
+              "help": {
+                "en": "ntfy: https://ntfy.sh or your own (https://ntfy.example.com). Gotify: the address you open in the browser (http://gotify.local).",
+                "es": "ntfy: https://ntfy.sh o el tuyo (https://ntfy.example.com). Gotify: la dirección que abres en el navegador (http://gotify.local).",
+                "de": "ntfy: https://ntfy.sh oder dein eigener (https://ntfy.example.com). Gotify: die Adresse, die du im Browser öffnest (http://gotify.local).",
+                "zh-Hans": "ntfy：https://ntfy.sh 或你自建的服务器（https://ntfy.example.com）。Gotify：你在浏览器中打开的网址（http://gotify.local）。",
+                "zh-Hant": "ntfy：https://ntfy.sh 或你自架的伺服器（https://ntfy.example.com）。Gotify：你在瀏覽器中開啟的網址（http://gotify.local）。"
+              },
+              "placeholder": "https://ntfy.sh",
+              "format": "url"
+            },
+            "x-risk": "network",
+            "type": "string"
+          },
+          "topics": {
+            "title": "Topics (ntfy)",
+            "description": "One per line, as you publish to them (curl -d \"backup ok\" ntfy.sh/mytopic → mytopic). On ntfy.sh anyone who knows a topic can read it: pick names hard to guess.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Topics (ntfy)",
+                "es": "Temas (ntfy)",
+                "de": "Themen (ntfy)",
+                "zh-Hans": "主题（ntfy）",
+                "zh-Hant": "主題（ntfy）"
+              },
+              "help": {
+                "en": "One per line, as you publish to them (curl -d \"backup ok\" ntfy.sh/mytopic → mytopic). On ntfy.sh anyone who knows a topic can read it: pick names hard to guess.",
+                "es": "Uno por línea, tal como publicas en ellos (curl -d \"backup ok\" ntfy.sh/mitema → mitema). En ntfy.sh cualquiera que sepa el nombre de un tema puede leerlo: elige nombres difíciles de adivinar.",
+                "de": "Eines pro Zeile, so wie du darauf veröffentlichst (curl -d \"backup ok\" ntfy.sh/meinthema → meinthema). Auf ntfy.sh kann jeder ein Thema lesen, der seinen Namen kennt: wähle schwer zu erratende Namen.",
+                "zh-Hans": "每行一个，与发布时的名称相同（curl -d \"backup ok\" ntfy.sh/mytopic → mytopic）。在 ntfy.sh 上，知道主题名的人都能读取：请取难以猜到的名称。",
+                "zh-Hant": "每行一個，與發布時的名稱相同（curl -d \"backup ok\" ntfy.sh/mytopic → mytopic）。在 ntfy.sh 上，知道主題名稱的人都能讀取：請取難以猜到的名稱。"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "mytopic"
+              },
+              "type": "string"
+            },
+            "maxItems": 30
+          },
+          "token": {
+            "title": "Access token",
+            "description": "ntfy: an access token (tk_…), for protected topics; or a user and password below. Gotify: a client token (Clients → Create client), required. Secret: leave it empty (or a placeholder such as \"<token>\"). Kiosko keeps the value it already has, or asks for it in the editor.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Access token",
+                "es": "Token de acceso",
+                "de": "Zugriffstoken",
+                "zh-Hans": "访问令牌",
+                "zh-Hant": "存取權杖"
+              },
+              "help": {
+                "en": "ntfy: an access token (tk_…), for protected topics; or a user and password below. Gotify: a client token (Clients → Create client), required.",
+                "es": "ntfy: un token de acceso (tk_…), para temas protegidos; o un usuario y contraseña abajo. Gotify: un token de cliente (Clients → Create client), obligatorio.",
+                "de": "ntfy: ein Zugriffstoken (tk_…) für geschützte Themen, oder unten Benutzer und Passwort. Gotify: ein Client-Token (Clients → Create client), erforderlich.",
+                "zh-Hans": "ntfy：访问令牌（tk_…），用于受保护的主题；或在下方填写用户名和密码。Gotify：客户端令牌（Clients → Create client），必填。",
+                "zh-Hant": "ntfy：存取權杖（tk_…），用於受保護的主題；或在下方填入使用者名稱和密碼。Gotify：用戶端權杖（Clients → Create client），必填。"
+              },
+              "secret": true
+            },
+            "x-secret": true,
+            "type": "string"
+          },
+          "user": {
+            "title": "User (ntfy)",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "User (ntfy)",
+                "es": "Usuario (ntfy)",
+                "de": "Benutzer (ntfy)",
+                "zh-Hans": "用户名（ntfy）",
+                "zh-Hant": "使用者名稱（ntfy）"
+              },
+              "advanced": true
+            },
+            "type": "string"
+          },
+          "password": {
+            "title": "Password (ntfy)",
+            "description": "Secret: leave it empty (or a placeholder such as \"<token>\"). Kiosko keeps the value it already has, or asks for it in the editor.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Password (ntfy)",
+                "es": "Contraseña (ntfy)",
+                "de": "Passwort (ntfy)",
+                "zh-Hans": "密码（ntfy）",
+                "zh-Hant": "密碼（ntfy）"
+              },
+              "advanced": true,
+              "secret": true
+            },
+            "x-secret": true,
+            "type": "string"
+          },
+          "sinceMs": {
+            "title": "On start, fetch the last",
+            "description": "ntfy: how far back to ask for the first time (ntfy.sh keeps 12 h). After that it resumes from the last message it saw, so nothing is lost while it reconnects. 0: only new ones.",
+            "default": 43200000,
+            "x-ui": {
+              "label": {
+                "en": "On start, fetch the last",
+                "es": "Al empezar, traer las últimas",
+                "de": "Beim Start die letzten holen",
+                "zh-Hans": "启动时获取最近",
+                "zh-Hant": "啟動時取得最近"
+              },
+              "help": {
+                "en": "ntfy: how far back to ask for the first time (ntfy.sh keeps 12 h). After that it resumes from the last message it saw, so nothing is lost while it reconnects. 0: only new ones.",
+                "es": "ntfy: hasta cuándo pedir la primera vez (ntfy.sh guarda 12 h). Después sigue desde el último mensaje que vio, así que no se pierde nada al reconectar. 0: solo los nuevos.",
+                "de": "ntfy: wie weit beim ersten Mal zurück gefragt wird (ntfy.sh hält 12 h vor). Danach geht es ab der letzten gesehenen Nachricht weiter, beim Neuverbinden geht nichts verloren. 0: nur neue.",
+                "zh-Hans": "ntfy：首次连接时获取多久之前的消息（ntfy.sh 保留 12 小时）。之后从看到的最后一条消息继续，重新连接时不会漏掉。0 = 只要新的。",
+                "zh-Hant": "ntfy：首次連線時取得多久之前的訊息（ntfy.sh 保留 12 小時）。之後從看到的最後一則訊息繼續，重新連線時不會漏掉。0 = 只要新的。"
+              },
+              "advanced": true,
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0
+          },
+          "mode": {
+            "title": "How to listen (ntfy)",
+            "description": "Automatic: one long-lived connection, and polling every minute if a proxy on the way holds it back.",
+            "default": "auto",
+            "x-ui": {
+              "label": {
+                "en": "How to listen (ntfy)",
+                "es": "Cómo escuchar (ntfy)",
+                "de": "Wie zugehört wird (ntfy)",
+                "zh-Hans": "接收方式（ntfy）",
+                "zh-Hant": "接收方式（ntfy）"
+              },
+              "help": {
+                "en": "Automatic: one long-lived connection, and polling every minute if a proxy on the way holds it back.",
+                "es": "Automático: una conexión que se queda abierta, y preguntar cada minuto si un proxy por el camino la retiene.",
+                "de": "Automatisch: eine dauerhaft offene Verbindung, und jede Minute abfragen, falls ein Proxy unterwegs sie zurückhält.",
+                "zh-Hans": "自动：保持一个长连接；若途中的代理阻挡它，改为每分钟轮询。",
+                "zh-Hant": "自動：保持一個長連線；若途中的代理伺服器擋住它，改為每分鐘輪詢。"
+              },
+              "advanced": true,
+              "labels": {
+                "auto": {
+                  "en": "Automatic",
+                  "es": "Automático",
+                  "de": "Automatisch",
+                  "zh-Hans": "自动",
+                  "zh-Hant": "自動"
+                },
+                "stream": {
+                  "en": "Stream",
+                  "es": "Flujo continuo",
+                  "de": "Stream",
+                  "zh-Hans": "流式",
+                  "zh-Hant": "串流"
+                },
+                "poll": {
+                  "en": "Poll every minute",
+                  "es": "Preguntar cada minuto",
+                  "de": "Jede Minute abfragen",
+                  "zh-Hans": "每分钟轮询",
+                  "zh-Hant": "每分鐘輪詢"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "auto",
+              "stream",
+              "poll"
+            ]
+          },
+          "maxMessages": {
+            "title": "Messages kept",
+            "description": "In memory; the last 20 also in RAM (not on disk), so a restart of Kiosko keeps them.",
+            "default": 50,
+            "x-ui": {
+              "label": {
+                "en": "Messages kept",
+                "es": "Mensajes que se guardan",
+                "de": "Gespeicherte Nachrichten",
+                "zh-Hans": "保留的消息数",
+                "zh-Hant": "保留的訊息數"
+              },
+              "help": {
+                "en": "In memory; the last 20 also in RAM (not on disk), so a restart of Kiosko keeps them.",
+                "es": "En memoria; los últimos 20 también en RAM (no en disco), para que un reinicio de Kiosko los conserve.",
+                "de": "Im Arbeitsspeicher; die letzten 20 auch im RAM-Cache (nicht auf der Platte), damit ein Neustart von Kiosko sie behält.",
+                "zh-Hans": "保存在内存中；最后 20 条也存于内存缓存（不写入磁盘），重启 Kiosko 后仍在。",
+                "zh-Hant": "保存在記憶體中；最後 20 則也存於記憶體快取（不寫入磁碟），重新啟動 Kiosko 後仍在。"
+              },
+              "advanced": true
+            },
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 500
+          },
+          "maxImageKb": {
+            "title": "Largest picture to show",
+            "description": "Picture attachments (PNG, JPEG, GIF, WebP) of the newest messages are downloaded, up to this size, for «Latest». 0: none.",
+            "default": 2048,
+            "x-ui": {
+              "label": {
+                "en": "Largest picture to show",
+                "es": "Imagen más grande que mostrar",
+                "de": "Größtes anzuzeigendes Bild",
+                "zh-Hans": "显示图片的大小上限",
+                "zh-Hant": "顯示圖片的大小上限"
+              },
+              "help": {
+                "en": "Picture attachments (PNG, JPEG, GIF, WebP) of the newest messages are downloaded, up to this size, for «Latest». 0: none.",
+                "es": "Las imágenes adjuntas (PNG, JPEG, GIF, WebP) de los mensajes más nuevos se descargan, hasta este tamaño, para «Último». 0: ninguna.",
+                "de": "Bildanhänge (PNG, JPEG, GIF, WebP) der neuesten Nachrichten werden bis zu dieser Größe für «Neueste» geladen. 0: keine.",
+                "zh-Hans": "最新消息的图片附件（PNG、JPEG、GIF、WebP）在此大小以内会下载，供「最新」显示。0 = 不下载。",
+                "zh-Hant": "最新訊息的圖片附件（PNG、JPEG、GIF、WebP）在此大小以內會下載，供「最新」顯示。0 = 不下載。"
+              },
+              "advanced": true,
+              "unit": "KB"
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20480
+          },
+          "hideBodies": {
+            "title": "Hide the text of every message",
+            "description": "Only the title, the topic and the time, in every widget and alert; no text, picture or buttons, not even in the cache.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Hide the text of every message",
+                "es": "Ocultar el texto de todos los mensajes",
+                "de": "Text aller Nachrichten ausblenden",
+                "zh-Hans": "隐藏所有消息的正文",
+                "zh-Hant": "隱藏所有訊息的內文"
+              },
+              "help": {
+                "en": "Only the title, the topic and the time, in every widget and alert; no text, picture or buttons, not even in the cache.",
+                "es": "Solo el título, el tema y la hora, en todos los widgets y avisos; sin texto, imagen ni botones, tampoco en la caché.",
+                "de": "Nur Titel, Thema und Uhrzeit, in allen Widgets und Warnungen; kein Text, Bild oder Knöpfe, auch nicht im Cache.",
+                "zh-Hans": "所有小组件和提醒中只显示标题、主题和时间；不显示正文、图片或按钮，缓存中也不保存。",
+                "zh-Hant": "所有小工具和提醒中只顯示標題、主題和時間；不顯示內文、圖片或按鈕，快取中也不保存。"
+              }
+            },
+            "type": "boolean"
+          },
+          "privateTopics": {
+            "title": "Private topics",
+            "description": "On these, not even the title: \"New message\", the topic and the time. Names with * and !: bank, health-*.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Private topics",
+                "es": "Temas privados",
+                "de": "Private Themen",
+                "zh-Hans": "私密主题",
+                "zh-Hant": "私密主題"
+              },
+              "help": {
+                "en": "On these, not even the title: \"New message\", the topic and the time. Names with * and !: bank, health-*.",
+                "es": "En estos, ni siquiera el título: «Mensaje nuevo», el tema y la hora. Nombres con * y !: banco, salud-*.",
+                "de": "Bei diesen nicht einmal der Titel: «Neue Nachricht», Thema und Uhrzeit. Namen mit * und !: bank, gesundheit-*.",
+                "zh-Hans": "这些主题连标题也不显示：只显示「新消息」、主题和时间。可用 * 和 !：bank, health-*。",
+                "zh-Hant": "這些主題連標題也不顯示：只顯示「新訊息」、主題和時間。可用 * 和 !：bank, health-*。"
+              },
+              "widget": "filter"
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "name, group/*, !old-*"
+              },
+              "type": "string"
+            },
+            "x-filter": true
+          },
+          "priorityWarn": {
+            "title": "Warning from priority",
+            "description": "A full-screen warning (amber) for messages of this priority or higher. 4 is high. 0: never.",
+            "default": 4,
+            "x-ui": {
+              "label": {
+                "en": "Warning from priority",
+                "es": "Aviso desde la prioridad",
+                "de": "Warnung ab Priorität",
+                "zh-Hans": "从此优先级起警告",
+                "zh-Hant": "從此優先順序起警告"
+              },
+              "help": {
+                "en": "A full-screen warning (amber) for messages of this priority or higher. 4 is high. 0: never.",
+                "es": "Un aviso a pantalla completa (ámbar) para los mensajes de esta prioridad o más. 4 es alta. 0: nunca.",
+                "de": "Eine Vollbild-Warnung (gelb) für Nachrichten ab dieser Priorität. 4 ist hoch. 0: nie.",
+                "zh-Hans": "此优先级及以上的消息显示全屏警告（琥珀色）。4 为高。0 = 从不。",
+                "zh-Hant": "此優先順序及以上的訊息顯示全螢幕警告（琥珀色）。4 為高。0 = 從不。"
+              }
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "priorityAlert": {
+            "title": "Critical alert from priority",
+            "description": "A critical full-screen alert (red, through the screens' quiet hours) for this priority or higher. 5 is urgent. 0: never.",
+            "default": 5,
+            "x-ui": {
+              "label": {
+                "en": "Critical alert from priority",
+                "es": "Alerta crítica desde la prioridad",
+                "de": "Kritischer Alarm ab Priorität",
+                "zh-Hans": "从此优先级起严重警报",
+                "zh-Hant": "從此優先順序起嚴重警報"
+              },
+              "help": {
+                "en": "A critical full-screen alert (red, through the screens' quiet hours) for this priority or higher. 5 is urgent. 0: never.",
+                "es": "Una alerta crítica a pantalla completa (roja, pasa las horas de silencio de las pantallas) para esta prioridad o más. 5 es urgente. 0: nunca.",
+                "de": "Ein kritischer Vollbild-Alarm (rot, auch in den Ruhezeiten der Bildschirme) ab dieser Priorität. 5 ist dringend. 0: nie.",
+                "zh-Hans": "此优先级及以上显示严重全屏警报（红色，屏幕的免打扰时段也会显示）。5 为紧急。0 = 从不。",
+                "zh-Hant": "此優先順序及以上顯示嚴重全螢幕警報（紅色，螢幕的勿擾時段也會顯示）。5 為緊急。0 = 從不。"
+              }
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "alertTopics": {
+            "title": "Topics that alert",
+            "description": "Empty: all. Names with * and !: alerts, door-*, !test.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Topics that alert",
+                "es": "Temas que avisan",
+                "de": "Themen mit Warnungen",
+                "zh-Hans": "会提醒的主题",
+                "zh-Hant": "會提醒的主題"
+              },
+              "help": {
+                "en": "Empty: all. Names with * and !: alerts, door-*, !test.",
+                "es": "Vacío: todos. Nombres con * y !: alerts, puerta-*, !test.",
+                "de": "Leer: alle. Namen mit * und !: alerts, tuer-*, !test.",
+                "zh-Hans": "留空 = 全部。可用 * 和 !：alerts, door-*, !test。",
+                "zh-Hant": "留空 = 全部。可用 * 和 !：alerts, door-*, !test。"
+              },
+              "widget": "filter"
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "name, group/*, !old-*"
+              },
+              "type": "string"
+            },
+            "x-filter": true
+          },
+          "alertForMs": {
+            "title": "Alerts last",
+            "description": "From when the message was sent, unless you mark it as seen first. 0: until seen (or the message expires).",
+            "default": 1800000,
+            "x-ui": {
+              "label": {
+                "en": "Alerts last",
+                "es": "Los avisos duran",
+                "de": "Warnungen dauern",
+                "zh-Hans": "提醒持续",
+                "zh-Hant": "提醒持續"
+              },
+              "help": {
+                "en": "From when the message was sent, unless you mark it as seen first. 0: until seen (or the message expires).",
+                "es": "Desde que se envió el mensaje, salvo que lo marques antes como visto. 0: hasta que lo veas (o caduque el mensaje).",
+                "de": "Ab dem Senden der Nachricht, außer du markierst sie vorher als gesehen. 0: bis gesehen (oder die Nachricht abläuft).",
+                "zh-Hans": "从消息发出时算起，除非你先标记为已读。0 = 直到已读（或消息过期）。",
+                "zh-Hant": "從訊息發出時算起，除非你先標記為已讀。0 = 直到已讀（或訊息過期）。"
+              },
+              "advanced": true,
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0
+          },
+          "quietStart": {
+            "title": "Quiet hours from",
+            "description": "Empty: none. Screens have quiet hours of their own too (Screens → Alerts).",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Quiet hours from",
+                "es": "Horas de silencio desde",
+                "de": "Ruhezeit ab",
+                "zh-Hans": "免打扰开始",
+                "zh-Hant": "勿擾開始"
+              },
+              "help": {
+                "en": "Empty: none. Screens have quiet hours of their own too (Screens → Alerts).",
+                "es": "Vacío: ninguna. Las pantallas también tienen las suyas (Pantallas → Avisos).",
+                "de": "Leer: keine. Bildschirme haben auch eigene (Bildschirme → Warnungen).",
+                "zh-Hans": "留空 = 无。各屏幕也有自己的免打扰时段（屏幕 → 提醒）。",
+                "zh-Hant": "留空 = 無。各螢幕也有自己的勿擾時段（螢幕 → 提醒）。"
+              },
+              "placeholder": "23:00",
+              "format": "time"
+            },
+            "type": "string"
+          },
+          "quietEnd": {
+            "title": "Quiet hours until",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Quiet hours until",
+                "es": "Horas de silencio hasta",
+                "de": "Ruhezeit bis",
+                "zh-Hans": "免打扰结束",
+                "zh-Hant": "勿擾結束"
+              },
+              "placeholder": "07:00",
+              "format": "time"
+            },
+            "type": "string"
+          },
+          "quietLevel": {
+            "title": "During quiet hours",
+            "default": "critical",
+            "x-ui": {
+              "label": {
+                "en": "During quiet hours",
+                "es": "Durante las horas de silencio",
+                "de": "Während der Ruhezeit",
+                "zh-Hans": "免打扰时段内",
+                "zh-Hant": "勿擾時段內"
+              },
+              "labels": {
+                "critical": {
+                  "en": "Only critical alerts",
+                  "es": "Solo alertas críticas",
+                  "de": "Nur kritische Alarme",
+                  "zh-Hans": "只有严重警报",
+                  "zh-Hant": "只有嚴重警報"
+                },
+                "none": {
+                  "en": "No alerts",
+                  "es": "Ningún aviso",
+                  "de": "Keine Warnungen",
+                  "zh-Hans": "不提醒",
+                  "zh-Hant": "不提醒"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "critical",
+              "none"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "interludes": [],
+  "templates": [
+    {
+      "id": "inbox",
+      "name": {
+        "en": "Notifications",
+        "es": "Notificaciones",
+        "de": "Benachrichtigungen",
+        "zh-Hans": "通知",
+        "zh-Hant": "通知"
+      },
+      "icon": "bell",
+      "widgets": [
+        "ntfy/latest",
+        "ntfy/list",
+        "ntfy/counter"
+      ],
+      "layouts": [
+        "wide",
+        "tall"
+      ]
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/kiosko-lcd/kiosko-plugin-ntfy/issues",
+    "docs": "https://github.com/kiosko-lcd/kiosko-plugin-ntfy#readme"
+  },
+  "resources": {
+    "memoryMb": 15,
+    "cpu": "low"
+  }
+}
