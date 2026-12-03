@@ -1,6 +1,6 @@
 {
   "name": "kiosko-plugin-ntfy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Notifications from your phone, servers and scripts on a small USB LCD panel: subscribe to ntfy topics (ntfy.sh or your own server) or a Gotify server and see the latest message big, a list of recent ones and a count per topic, with a full-screen alert for urgent ones. Home Assistant, Uptime Kuma, Grafana, GitHub Actions, Proxmox, cron scripts and the ntfy app already speak it.",
   "type": "module",
   "license": "MIT",

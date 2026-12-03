@@ -46,7 +46,7 @@ export default definePlugin({
   languages: LANGUAGES,
   // ntfy.sh by default; your own ntfy or Gotify server, on the internet or at home.
   permissions: { network: ['ntfy.sh', 'user', 'lan'] },
-  resources: { memoryMb: 15, cpu: 'low' },
+  resources: { memoryMb: 30, cpu: 'low' },
   widgets: [latest, list, counter],
   sources: [messagesSource],
   templates: [

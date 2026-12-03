@@ -19,7 +19,7 @@ import { MessageStore, type StoreEvent } from './store.ts';
 import { downloadThumb, pruneThumbs, thumbDir, wantThumb } from './thumbs.ts';
 import type { ConnState, NotifyData } from './types.ts';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const AGENT = `kiosko-plugin-ntfy/${VERSION}`;
 const HOUR = 3_600_000;
 
