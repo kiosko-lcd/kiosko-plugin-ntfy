@@ -9,7 +9,7 @@
     "zh-Hans": "通知（ntfy）",
     "zh-Hant": "通知（ntfy）"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": {
     "en": "Notifications from your phone, servers and scripts on the panel: ntfy topics (ntfy.sh or your own server) or a Gotify server, live. The newest message big, a list of recent ones and a count per topic, with a full-screen alert for urgent ones. Home Assistant, Uptime Kuma, Grafana, GitHub Actions, Proxmox, cron scripts and the ntfy app already speak it.",
     "es": "Las notificaciones de tu móvil, tus servidores y tus scripts en el panel: temas de ntfy (ntfy.sh o tu propio servidor) o un servidor Gotify, en directo. El mensaje más nuevo en grande, una lista de los recientes y un contador por tema, con un aviso a pantalla completa para los urgentes. Home Assistant, Uptime Kuma, Grafana, GitHub Actions, Proxmox, los scripts de cron y la app de ntfy ya lo hablan.",
@@ -1323,7 +1323,7 @@
     "docs": "https://github.com/kiosko-lcd/kiosko-plugin-ntfy#readme"
   },
   "resources": {
-    "memoryMb": 15,
+    "memoryMb": 30,
     "cpu": "low"
   }
 }
