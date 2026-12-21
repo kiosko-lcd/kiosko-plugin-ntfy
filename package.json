@@ -68,7 +68,7 @@
     "test": "node --conditions=source --test \"src/**/*.test.ts\"",
     "test:servers": "node scripts/test-servers.mjs",
     "check": "tsc -p tsconfig.json",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "node ../../kiosko/scripts/audit.mjs --fresh && npm run build"
   },
   "peerDependencies": {
     "@kiosko/sdk": "^0.2.0"
