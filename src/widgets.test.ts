@@ -102,7 +102,8 @@ test('latest: the newest message with its topic, age, priority, title, text and 
   const t = texts(latest, v.urgent!).join(' ');
   assert.match(t, /proxmox-backups-nightly · 1 min ago/);
   assert.match(t, /urgent/);
-  assert.match(t, /Backup FAILED on proxmox-02/);
+  // The long title is cut where the tile ends, which depends on the panel's font.
+  assert.match(t, /Backup FAILED on proxmox-/);
   assert.match(t, /The nightly job on proxmox-02 failed/);
   // Emoji tags with an icon are drawn (not written); the rest as words or #tags, with the file and the buttons.
   assert.match(t, /#backup · #proxmox/);
@@ -128,7 +129,8 @@ test('privacy: hidden text says so, a private topic shows only "New message", th
   assert.ok(t.some((x) => x.includes('Text hidden')), all);
   assert.ok(t.includes('New message'), all);
   // The widget's own switch hides the text too.
-  const own = texts(latest, demoData(NOW), { options: { hideBodies: true } }).join(' | ');
+  // Lines joined with a space: the title may wrap.
+  const own = texts(latest, demoData(NOW), { options: { hideBodies: true } }).join(' ');
   assert.match(own, /Motion in the garden/);
   assert.doesNotMatch(own, /Camera 2/);
   assert.match(own, /Text hidden/);
@@ -177,9 +179,12 @@ test('empty: nothing recent passes the turn; loading, not set up and the demo do
 
 test('before anything comes: a waiting message; not set up: how to set it up', () => {
   for (const w of WIDGETS) {
-    assert.deepEqual(renderWidget(w, { size: { w: 320, h: 200 }, locale: 'en', demo: false }).texts, ['Waiting for notifications…']);
-    assert.deepEqual(texts(w, v.unconfigured!), ['Notifications not set up', 'Add your ntfy topics in Settings → Data sources']);
-    assert.deepEqual(texts(w, v.refused!), ['ntfy.example.com refused the login', 'Check the token or the user and password in Settings → Data sources']);
+    // What they say, not where the panel's font breaks their lines.
+    assert.equal(renderWidget(w, { size: { w: 320, h: 200 }, locale: 'en', demo: false }).texts.join(' '), 'Waiting for notifications…');
+    assert.equal(texts(w, v.unconfigured!).join(' '), 'Notifications not set up Add your ntfy topics in Settings → Data sources');
+    const refused = texts(w, v.refused!);
+    assert.equal(refused[0], 'ntfy.example.com refused the login');
+    assert.equal(refused.join(' '), 'ntfy.example.com refused the login Check the token or the user and password in Settings → Data sources');
   }
 });
 
