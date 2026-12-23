@@ -28,16 +28,18 @@ const SIZES = { 'one-line': { min: 22, max: 40 }, detailed: { min: 40, max: 76 }
 function row(g: Graphics, ctx: Ctx, m: Message, r: Box, detailed: boolean, textSize: number, detailSize: number, showTopic: boolean, more?: string): void {
   const { kit, theme } = ctx;
   const c = theme.colors;
-  const ts = clamp(textSize, MIN_PX, 30);
-  const ds = clamp(detailSize, MIN_PX, 22);
-  const barW = clamp(Math.round(r.h * 0.08), 3, 5);
+  // A bit under the plan's in two lines. No ceiling of its own: in a big tile the rows grow, and the text with them.
+  const k = detailed ? 0.95 : 1;
+  const ts = Math.max(MIN_PX, Math.round(textSize * k));
+  const ds = Math.max(MIN_PX, Math.round(detailSize * k));
+  const barW = clamp(Math.round(r.h * 0.08), 3, Math.max(5, Math.round(r.h * 0.05)));
   const barH = detailed ? r.h * 0.72 : Math.min(r.h * 0.7, ts * 1.2);
   g.fillStyle = priorityColor(ctx, m.priority);
   g.fillRect(r.x, r.y + (r.h - barH) / 2, barW, barH);
   let x = r.x + barW + Math.round(ts * 0.55);
   const right = r.x + r.w;
   const line1 = detailed ? r.y + r.h * 0.5 - ts * 0.12 : r.y + r.h / 2 + ts * 0.36;
-  const fAge = { size: clamp(Math.round(ts * 0.8), MIN_PX, 20), family: theme.fonts.sans, color: c.inkDim };
+  const fAge = { size: clamp(Math.round(ts * 0.8), MIN_PX, Math.max(20, Math.round(ts * 0.66))), family: theme.fonts.sans, color: c.inkDim };
   const age = more ?? ctx.fmt.ago(m.time, { suffix: false });
   const ageW = kit.measureTracked(g, age, fAge);
   let end = right;
